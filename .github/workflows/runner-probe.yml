@@ -1,0 +1,22 @@
+name: Runner startup probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/runner-probe.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    name: Minimal GitHub-hosted runner test
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm runner started
+        run: |
+          echo "ORbisentry runner probe started"
+          echo "UTC time: $(date -u --iso-8601=seconds)"
+          echo "Runner OS: $RUNNER_OS"
