@@ -1,0 +1,10 @@
+[Unit]
+Description=LanternScope local monitoring dashboard
+
+[Service]
+ExecStart=/usr/bin/lanternscope
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

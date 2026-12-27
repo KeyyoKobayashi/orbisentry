@@ -1,0 +1,19 @@
+.venv/
+**/__pycache__/
+*.pyc
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+android/.gradle/
+android/**/build/
+android/local.properties
+data/
+*.log
+*.sqlite3*
+*.deb
+*.apk
+.env
+.env.*
+.idea/
+artifacts/
+Start KEYDECK.*
