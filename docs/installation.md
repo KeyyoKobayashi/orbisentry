@@ -1,10 +1,10 @@
 # Installing LanternScope
 
-The build workflow produces an Ubuntu 24.04 amd64 Debian package for Python 3.12. Download the `lanternscope-ubuntu-24.04-amd64` artifact from a successful GitHub Actions build and extract it.
+The v1.0.0 release includes an Ubuntu 26.04 amd64 Debian package for Python 3.14. Download `lanternscope_1.0.0+ubuntu26.04_amd64.deb` from the release.
 
 From the directory containing the package:
 
-    sudo apt install ./lanternscope_1.0.0_amd64.deb
+    sudo apt install ./lanternscope_1.0.0+ubuntu26.04_amd64.deb
 
 The package includes the web build and Python dependencies. It installs a local launcher and a systemd user unit. The unit is enabled for future user sessions. To start it in an existing session:
 
@@ -19,11 +19,11 @@ Configuration lives in `/etc/lanternscope`. Monitoring history is stored in the 
 
 GitHub source hosting and Actions artifacts do not register an APT repository. A bare `sudo apt install lanternscope` requires an APT repository already configured on the machine. This project currently supplies a downloadable `.deb` and does not publish an APT repository.
 
-The package targets Ubuntu 24.04 amd64 with Python 3.12. Other Ubuntu versions, Kali, and other architectures need separate builds and validation. The package has not been tested on the physical server.
+The release targets Ubuntu 26.04 amd64 with Python 3.14. The build workflow also targets Ubuntu 24.04 amd64 with Python 3.12. Other Ubuntu versions, Kali, and other architectures need separate builds and validation. The 26.04 package was tested by extracting and running it in WSL. The physical server has not been tested.
 
 ## Building locally
 
-On Ubuntu 24.04 amd64 with Python 3.12, pip, Node.js 22 and dpkg-deb available:
+On Ubuntu 26.04 amd64 with Python 3.14, pip, Node.js 22 and dpkg-deb available, or Ubuntu 24.04 amd64 with Python 3.12:
 
     cd web
     npm ci

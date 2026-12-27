@@ -1,4 +1,5 @@
-"""Build an Ubuntu 24.04 amd64 package from a completed web build."""
+"""Build an Ubuntu amd64 package from a completed web build."""
+import argparse
 import platform
 import shutil
 import subprocess
@@ -10,8 +11,17 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "1.0.0"
 
 def main():
-    if sys.platform != "linux" or sys.version_info[:2] != (3, 12) or platform.machine() != "x86_64":
-        raise SystemExit("Build on Linux x86_64 with Python 3.12.")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--vendor-dir", type=Path, help="Use a prebuilt Linux dependency directory")
+    args = parser.parse_args()
+    if sys.platform != "linux" or platform.machine() != "x86_64":
+        raise SystemExit("Build on Ubuntu x86_64.")
+    release = platform.freedesktop_os_release()
+    target = (release.get("ID"), release.get("VERSION_ID"), sys.version_info[:2])
+    if target not in (("ubuntu", "24.04", (3, 12)), ("ubuntu", "26.04", (3, 14))):
+        raise SystemExit("Build on Ubuntu 24.04/Python 3.12 or Ubuntu 26.04/Python 3.14.")
+    python_minor = sys.version_info.minor
+    version = VERSION if python_minor == 12 else VERSION + "+ubuntu26.04"
     if not (ROOT / "web/dist/index.html").is_file():
         raise SystemExit("Build the web application first.")
     output = ROOT / "artifacts"
@@ -25,9 +35,12 @@ def main():
         for source in (ROOT / "backend").glob("*.py"):
             shutil.copy2(source, backend / source.name)
         shutil.copytree(ROOT / "web/dist", lib / "web/dist")
-        subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
-                        "--no-compile", "--target", str(lib / "vendor"),
-                        "-r", str(ROOT / "backend/requirements.txt")], check=True)
+        if args.vendor_dir:
+            shutil.copytree(args.vendor_dir, lib / "vendor")
+        else:
+            subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
+                            "--no-compile", "--target", str(lib / "vendor"),
+                            "-r", str(ROOT / "backend/requirements.txt")], check=True)
         config = stage / "etc/lanternscope"
         config.mkdir(parents=True)
         for name in ("applications.json", "interfaces.json"):
@@ -45,13 +58,16 @@ def main():
         meta = stage / "DEBIAN"
         meta.mkdir()
         (meta / "control").write_text(
-            f"Package: lanternscope\nVersion: {VERSION}\nArchitecture: amd64\n"
+            f"Package: lanternscope\nVersion: {version}\nArchitecture: amd64\n"
             "Maintainer: LanternScope contributors <noreply@example.invalid>\n"
-            "Depends: python3 (>= 3.12), python3 (<< 3.13)\n"
+            f"Depends: python3 (>= 3.{python_minor}), python3 (<< 3.{python_minor + 1})\n"
             "Description: Local read-only server monitoring dashboard\n"
             " Includes a web dashboard and a systemd user service.\n", encoding="utf-8")
         (meta / "conffiles").write_text("/etc/lanternscope/applications.json\n/etc/lanternscope/interfaces.json\n", encoding="utf-8")
-        destination = output / f"lanternscope_{VERSION}_amd64.deb"
+        for path in stage.rglob("*"):
+            if not path.is_symlink():
+                path.chmod(0o755 if path.is_dir() or path == binary else 0o644)
+        destination = output / f"lanternscope_{version}_amd64.deb"
         subprocess.run(["dpkg-deb", "--build", "--root-owner-group", str(stage), str(destination)], check=True)
         print(destination)
 

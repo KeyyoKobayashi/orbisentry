@@ -16,4 +16,5 @@ data/
 .env.*
 .idea/
 artifacts/
+packaging/vendor-linux/
 Start KEYDECK.*

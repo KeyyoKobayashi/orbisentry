@@ -2,7 +2,7 @@
 
 ## Install on Ubuntu
 
-The GitHub Actions build produces an Ubuntu 24.04 amd64 `.deb` package. See [installation](docs/installation.md) for the local APT install command, startup instructions and supported versions. A bare `apt install lanternscope` requires a separately configured APT repository.
+The v1.0.0 release includes an Ubuntu 26.04 amd64 `.deb` package. The GitHub Actions workflow also targets Ubuntu 24.04. See [installation](docs/installation.md) for the local APT install command, startup instructions and supported versions. A bare `apt install lanternscope` requires a separately configured APT repository.
 
 A local, read-only server monitoring implementation with a responsive React dashboard, native Android screens and a FastAPI API. The current build does not provide remote administration. Do not expose it on a network.
 
