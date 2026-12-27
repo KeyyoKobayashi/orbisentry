@@ -1,58 +1,39 @@
-# \# Orbisentry Credential Scan Report
+# Orbisentry Credential Scan Report
 
-# 
+- **Date:** 2026-12-28
+- **Tool:** Gitleaks 8.30.1
 
-# Date: 2026-12-28
+## Working tree scan
 
-# Tool: Gitleaks 8.30.1
+Command:
 
-# 
+```powershell
+gitleaks dir --redact .
+```
 
-# \## Working Tree Scan
+- **Result:** PASS
+- **Approximate data scanned:** 41.39 MB
+- **Findings:** No recognized leaks found
 
-# Command: gitleaks dir --redact .
+## Git history scan
 
-# Result: PASS
+Command:
 
-# Files scanned: Approximately 41.39 MB
+```powershell
+gitleaks git --redact .
+```
 
-# Findings: No leaks found
+- **Result:** PASS
+- **Commits scanned:** 4
+- **Findings:** No recognized leaks found
+- **Exit code:** 0
 
-# 
+## Scan scope and limitations
 
-# \## Git History Scan
+The scan was run locally on 2026-12-28 before the subsequent README, runner-diagnostic and documentation commits. Those later commits were not included in the four-commit history scan. Gitleaks detects recognized secret patterns; it is not a complete application security audit and does not verify runtime security, dependencies, permissions, package contents or production configuration.
 
-# Command: gitleaks git --redact .
+Run both commands again against the final checkout before creating a binary release.
 
-# Result: PASS
+## Publication
 
-# Commits scanned: 4
-
-# Findings: No leaks found
-
-# Exit code: 0
-
-# 
-
-# \## Git History Preservation
-
-# 1ce7cd3 - Rebrand local candidate to Orbisentry 2.0.0
-
-# cc3301e - Document Orbisentry publication readiness and outstanding checks
-
-# 
-
-# \## Limitations
-
-# Gitleaks detects recognized secret patterns.
-
-# This scan does not constitute a complete security audit.
-
-# Application security and Ubuntu installation testing remain outstanding.
-
-# 
-
-# \## Publication
-
-# No push or release performed during this scan.
-
+The Orbisentry source was subsequently pushed to the public GitHub repository. This report does not certify the Debian package or Android APK for production release.
