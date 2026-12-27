@@ -1,4 +1,4 @@
-const CACHE = 'lanternscope-shell-v1';
+const CACHE = 'orbisentry-shell-v1';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(async cache => {
     await cache.addAll(['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png']);

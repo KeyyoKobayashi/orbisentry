@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "LanternScope",
-    "version": "1.0.0"
+    "title": "Orbisentry",
+    "version": "2.0.0"
   },
   "paths": {
     "/api/v1/health": {

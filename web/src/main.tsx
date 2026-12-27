@@ -5,6 +5,7 @@ import {InterfacesView, HostDetails, LogsView, type Source} from './DiscoveryVie
 import {DockerResources} from './DockerResources';
 import {ServicesView} from './ServicesView';
 import {ResourceHistory, EventHistory, ThresholdSettings, useThresholds} from './Monitoring';
+import {bytes, duration} from './format';
 
 type OS = {id:string;name:string;pretty_name:string;kernel:string;architecture:string;hostname:string;boot_time:number;version_id:string|null;boot_id:string|null};
 type Disk = {device:string;mount:string;filesystem:string;total:number;used:number;free:number;percent:number};
@@ -24,8 +25,6 @@ const paths:Record<string,string> = {
  server:'M3 3h18v8H3z M3 13h18v8H3z M6 7h2 M6 17h2',
 };
 function Icon({name,size=20}:{name:string;size?:number}) {return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.server}/></svg>}
-const bytes=(n:number|null)=>n===null?'Unavailable':n>=2**40?(n/2**40).toFixed(1)+' TiB':n>=2**30?(n/2**30).toFixed(1)+' GiB':n>=2**20?(n/2**20).toFixed(1)+' MiB':(n/1024).toFixed(1)+' KiB';
-const duration=(s:number)=>{const m=Math.max(0,Math.floor(s/60));return Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h '+m%60+'m'};
 const pages=[['Dashboard','grid'],['System overview','chip'],['Operating system','os'],['Services','server'],['Docker','box'],['Applications','server'],['Interfaces','os'],['Logs','activity'],['Storage','disk'],['Network','net'],['Notifications','activity'],['Settings','settings']];
 function BlockRow({block,depth=0}:{block:Block;depth?:number}){return <div className="blockrow" style={{marginLeft:depth*14}}><strong>{block.name}</strong> · {block.type} · {bytes(block.size)} {block.model||''} {block.fstype||''}{block.children?.map(b=><BlockRow key={b.name} block={b} depth={depth+1}/>)}</div>}
 function Meter({value}:{value:number}) {return <div className="meter"><i style={{width:Math.min(100,Math.max(0,value))+'%'}}/></div>}
@@ -52,12 +51,12 @@ function App(){
  const alerts=data?[...(data.cpu.percent>=thresholds.cpu?['CPU usage above threshold']:[]),...(data.memory.percent>=thresholds.memory?['Memory usage above 90%']:[]),...data.disks.filter(d=>d.percent>=thresholds.disk).map(d=>'Low free space on '+d.mount),...(data.cpu.temperature!==null&&data.cpu.temperature>=thresholds.temperature?['CPU temperature above threshold']:[])]:[];
  const go=(p:string)=>{if(p==='Logs')setLogSource(undefined);setPage(p);window.scrollTo(0,0)};
  return <div className="shell">
-  <aside><div className="brand"><div className="logo"><Icon name="server" size={25}/></div><div><strong>LanternScope</strong><small>CONTROL / V1.0</small></div></div>
+  <aside><div className="brand"><div className="logo"><img src="/icon.svg" width="34" height="34" alt=""/></div><div><strong>Orbisentry</strong><small>CONTROL / V2.0</small></div></div>
    <div className="navlabel">WORKSPACE</div><nav>{pages.map(([p,icon])=><button key={p} className={page===p?'active':''} onClick={()=>go(p)}><Icon name={icon}/><span>{p}</span></button>)}</nav>
    <div className="sidefoot"><span className={'dot '+(status==='Connected'?'ok':'bad')}/><div>Local workspace<small>{status}</small></div></div>
   </aside>
   <main><header><div className="breadcrumb">WORKSPACE <span>/</span> {page.toUpperCase()}</div><div className={'badge '+(status==='Connected'?'online':'offline')}><span className="dot"/>{status}</div></header>
-   <div className="content"><div className="heading"><div><div className="eyebrow">LanternScope</div><h1>{page}</h1></div><div className="version">V1.0</div></div>
+   <div className="content"><div className="heading"><div><div className="eyebrow">Orbisentry</div><h1>{page}</h1></div><div className="version">V2.0</div></div>
     {!data&&page!=='Settings'&&<section className="panel notice"><h2>Server disconnected</h2><p>Waiting for live data. {last?'Last reported OS: '+last.pretty_name+'.':''}</p></section>}
     {data&&page==='Dashboard'&&<>
      <section className="hero"><div className="heroicon"><Icon name="server" size={32}/></div><div><div className="eyebrow">CURRENT OPERATING SYSTEM</div><h2>{data.os.pretty_name}</h2><p>{data.os.hostname} <span>·</span> {data.os.architecture} <span>·</span> Kernel {data.os.kernel}</p></div><div className="heroLive"><span className="dot ok"/> Currently running</div></section>

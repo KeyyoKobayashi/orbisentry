@@ -5,6 +5,7 @@ web/node_modules/
 web/dist/
 web/*.tsbuildinfo
 android/.gradle/
+android/.kotlin/
 android/**/build/
 android/local.properties
 data/
@@ -14,6 +15,7 @@ data/
 *.apk
 .env
 .env.*
+!.env.example
 .idea/
 artifacts/
 packaging/vendor-linux/

@@ -89,11 +89,11 @@ private fun showAlert(context: Context, id: Int, message: String) {
     if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
     val notification = Notification.Builder(context, "resources")
         .setSmallIcon(android.R.drawable.ic_dialog_info)
-        .setContentTitle("LanternScope").setContentText(message).setAutoCancel(true).build()
+        .setContentTitle("Orbisentry").setContentText(message).setAutoCancel(true).build()
     manager.notify(id, notification)
 }
 
-private fun sizeText(n: Double): String = "%.1f GiB".format(n / 1073741824.0)
+internal fun sizeText(n: Double): String = String.format(java.util.Locale.US, "%.1f GiB", n / 1073741824.0)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -223,7 +223,7 @@ fun ControlScreen(initial: String, visible: Boolean, save: (String) -> Unit) {
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("LanternScope", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("Orbisentry", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Text(page, style = MaterialTheme.typography.headlineLarge)
             Text(status, color = MaterialTheme.colorScheme.secondary)
             if (page == "Settings") {

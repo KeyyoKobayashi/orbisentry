@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, ValidationError
 from monitor import docker_containers, services
 from host_info import processes
 
-CONFIG = Path(os.environ.get("LANTERNSCOPE_CONFIG_DIR", Path(__file__).resolve().parent.parent / "config")) / "applications.json"
+CONFIG = Path(os.environ.get("ORBISENTRY_CONFIG_DIR", Path(__file__).resolve().parent.parent / "config")) / "applications.json"
 
 class Registration(BaseModel):
     id: str = Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")

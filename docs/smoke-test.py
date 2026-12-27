@@ -14,7 +14,7 @@ with socket.socket() as sock:
     sock.bind(("127.0.0.1", 0))
     port = sock.getsockname()[1]
 temporary = tempfile.TemporaryDirectory()
-env = dict(os.environ, LANTERNSCOPE_DATA_DIR=temporary.name)
+env = dict(os.environ, ORBISENTRY_DATA_DIR=temporary.name)
 server = subprocess.Popen([sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(port)],
     cwd=root / "backend", env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 base = f"http://127.0.0.1:{port}"
@@ -34,7 +34,7 @@ try:
             json.load(response)
         print("PASS", endpoint)
     with urllib.request.urlopen(base + "/", timeout=5) as response:
-        assert b"LanternScope" in response.read()
+        assert b"Orbisentry" in response.read()
     print("PASS dashboard HTML")
     with connect(f"ws://127.0.0.1:{port}/api/v1/ws/metrics", open_timeout=5) as ws:
         snapshot = json.loads(ws.recv(timeout=10))

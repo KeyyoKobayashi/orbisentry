@@ -1,0 +1,72 @@
+name: Build and test
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+jobs:
+  ubuntu-package:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            python: '3.12'
+            suite: ubuntu-24.04
+          - runner: ubuntu-26.04
+            python: '3.14'
+            suite: ubuntu-26.04
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install -r backend/requirements.txt
+          python -m pip check
+          python -m compileall -q backend packaging scripts
+      - name: Backend tests
+        working-directory: backend
+        run: python -m unittest discover -s tests -v
+      - name: Build web
+        working-directory: web
+        run: |
+          npm ci --no-audit
+          npm run lint
+          npm test
+          npm run build
+      - name: Build Debian package
+        run: python packaging/build-deb.py
+      - name: Inspect package
+        run: dpkg-deb --info artifacts/*.deb
+      - name: Test extracted package
+        run: python packaging/test-deb.py artifacts/*.deb
+      - name: API smoke test
+        run: python docs/smoke-test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbisentry-${{ matrix.suite }}-amd64
+          path: artifacts/*.deb
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - name: Android tests and builds
+        working-directory: android
+        run: gradle :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbisentry-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk

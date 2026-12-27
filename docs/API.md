@@ -25,7 +25,7 @@ GET /api/v1/monitoring/history?hours=1 returns recorded samples for 1 to 168 hou
 
 GET /api/v1/monitoring/events returns up to 500 recent alert transitions.
 
-History is stored in data/monitoring.sqlite3 by default. LanternScope_DATA_DIR can select a different directory.
+History is stored in data/monitoring.sqlite3 by default. Orbisentry_DATA_DIR can select a different directory.
 
 ## Application registry
 

@@ -1,4 +1,4 @@
-"""Start the local LanternScope dashboard and open it in the default browser."""
+"""Start the local Orbisentry dashboard and open it in the default browser."""
 import json
 import os
 import subprocess
@@ -16,7 +16,7 @@ def ready():
     try:
         with urllib.request.urlopen(URL + "/api/v1/health", timeout=2) as response:
             health = json.load(response)
-            return health.get("status") == "ok" and health.get("mode") == "read-only"
+            return health.get("status") == "ok" and health.get("product") == "Orbisentry"
     except (OSError, ValueError):
         return False
 
@@ -39,7 +39,7 @@ def main():
             raise SystemExit("Dashboard did not start. See local-server-error.log.")
     if "--no-browser" not in sys.argv:
         webbrowser.open(URL)
-    print("LanternScope: " + URL)
+    print("Orbisentry: " + URL)
 
 if __name__ == "__main__":
     main()

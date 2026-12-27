@@ -1,0 +1,32 @@
+name: Release candidate
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+jobs:
+  validate:
+    uses: ./.github/workflows/ci.yml
+  assemble:
+    needs: validate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: candidate
+      - name: Check version and prepare candidate
+        run: |
+          version=$(python3 -c "import runpy; print(runpy.run_path('backend/version.py')['VERSION'])")
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            test "${GITHUB_REF_NAME}" = "v${version}"
+          fi
+          mv candidate/orbisentry-android-debug/app-debug.apk "candidate/Orbisentry-Android-v${version}-debug.apk"
+          git archive --format=tar.gz --prefix=orbisentry/ HEAD > "candidate/orbisentry-v${version}-source.tar.gz"
+          python3 packaging/release-notes.py > candidate/RELEASE_NOTES.md
+          cd candidate
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbisentry-release-candidate
+          path: candidate/

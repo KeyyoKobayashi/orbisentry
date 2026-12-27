@@ -1,6 +1,7 @@
 """Build an Ubuntu amd64 package from a completed web build."""
 import argparse
 import platform
+import runpy
 import shutil
 import subprocess
 import sys
@@ -8,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0"
+VERSION = runpy.run_path(str(ROOT / "backend/version.py"))["VERSION"]
 
 def main():
     parser = argparse.ArgumentParser()
@@ -28,8 +29,9 @@ def main():
     output.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         stage = Path(temporary) / "package"
-        lib = stage / "usr/lib/lanternscope"
+        lib = stage / "opt/orbisentry"
         lib.mkdir(parents=True)
+        shutil.copy2(ROOT / "packaging/cli.py", lib / "cli.py")
         backend = lib / "backend"
         backend.mkdir()
         for source in (ROOT / "backend").glob("*.py"):
@@ -41,33 +43,33 @@ def main():
             subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
                             "--no-compile", "--target", str(lib / "vendor"),
                             "-r", str(ROOT / "backend/requirements.txt")], check=True)
-        config = stage / "etc/lanternscope"
+        config = stage / "etc/orbisentry"
         config.mkdir(parents=True)
         for name in ("applications.json", "interfaces.json"):
             shutil.copy2(ROOT / "config" / name, config / name)
-        binary = stage / "usr/bin/lanternscope"
+        binary = stage / "usr/bin/orbisentry"
         binary.parent.mkdir(parents=True)
-        shutil.copy2(ROOT / "packaging/lanternscope", binary)
+        shutil.copy2(ROOT / "packaging/orbisentry", binary)
         binary.chmod(0o755)
         units = stage / "usr/lib/systemd/user"
         units.mkdir(parents=True)
-        shutil.copy2(ROOT / "packaging/lanternscope.service", units)
+        shutil.copy2(ROOT / "packaging/orbisentry.service", units)
         wants = units / "default.target.wants"
         wants.mkdir()
-        (wants / "lanternscope.service").symlink_to("../lanternscope.service")
+        (wants / "orbisentry.service").symlink_to("../orbisentry.service")
         meta = stage / "DEBIAN"
         meta.mkdir()
         (meta / "control").write_text(
-            f"Package: lanternscope\nVersion: {version}\nArchitecture: amd64\n"
-            "Maintainer: LanternScope contributors <noreply@example.invalid>\n"
+            f"Package: orbisentry\nVersion: {version}\nArchitecture: amd64\n"
+            "Maintainer: Orbisentry contributors <noreply@example.invalid>\n"
             f"Depends: python3 (>= 3.{python_minor}), python3 (<< 3.{python_minor + 1})\n"
             "Description: Local read-only server monitoring dashboard\n"
             " Includes a web dashboard and a systemd user service.\n", encoding="utf-8")
-        (meta / "conffiles").write_text("/etc/lanternscope/applications.json\n/etc/lanternscope/interfaces.json\n", encoding="utf-8")
+        (meta / "conffiles").write_text("/etc/orbisentry/applications.json\n/etc/orbisentry/interfaces.json\n", encoding="utf-8")
         for path in stage.rglob("*"):
             if not path.is_symlink():
                 path.chmod(0o755 if path.is_dir() or path == binary else 0o644)
-        destination = output / f"lanternscope_{version}_amd64.deb"
+        destination = output / f"orbisentry_{version}_amd64.deb"
         subprocess.run(["dpkg-deb", "--build", "--root-owner-group", str(stage), str(destination)], check=True)
         print(destination)
 

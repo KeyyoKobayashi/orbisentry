@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, ValidationError
 from host_info import command
 from monitor import docker_containers, services
 
-CONFIG = Path(os.environ.get("LANTERNSCOPE_CONFIG_DIR", Path(__file__).resolve().parent.parent / "config")) / "interfaces.json"
+CONFIG = Path(os.environ.get("ORBISENTRY_CONFIG_DIR", Path(__file__).resolve().parent.parent / "config")) / "interfaces.json"
 
 class Link(BaseModel):
     kind: str

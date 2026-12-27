@@ -12,8 +12,9 @@ from interfaces import interface_inventory
 from inventory import application_inventory, docker_resources
 from history import HistoryStore, Thresholds, HistoryPoint, Event
 from schemas import Snapshot, OperatingSystem, Disk, NetworkInterface, Inventory
+from version import VERSION
 
-data_dir = os.environ.get("LANTERNSCOPE_DATA_DIR") or os.environ.get("KEYDECK_DATA_DIR")
+data_dir = os.environ.get("ORBISENTRY_DATA_DIR")
 store = HistoryStore(Path(data_dir or Path(__file__).resolve().parent.parent / "data") / "monitoring.sqlite3")
 
 async def sample_loop():
@@ -24,7 +25,7 @@ async def sample_loop():
             inventory = await asyncio.to_thread(docker_containers)
             await asyncio.to_thread(store.record_containers, inventory, snapshot["timestamp"])
         except Exception:
-            logging.getLogger("lanternscope").exception("Unable to record monitoring sample")
+            logging.getLogger("orbisentry").exception("Unable to record monitoring sample")
         await asyncio.sleep(30)
 
 @asynccontextmanager
@@ -40,11 +41,11 @@ async def lifespan(app):
         except asyncio.CancelledError:
             pass
 
-app = FastAPI(title="LanternScope", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Orbisentry", version=VERSION, lifespan=lifespan)
 
 @app.get("/api/v1/health")
 def health():
-    return {"status": "ok", "version": "1.0.0", "mode": "read-only"}
+    return {"status": "ok", "product": "Orbisentry", "version": VERSION, "mode": "read-only"}
 
 @app.get("/api/v1/system/overview", response_model=Snapshot)
 def system_overview():

@@ -1,8 +1,8 @@
 [Unit]
-Description=LanternScope local monitoring dashboard
+Description=Orbisentry local monitoring dashboard
 
 [Service]
-ExecStart=/usr/bin/lanternscope
+ExecStart=/usr/bin/orbisentry
 Restart=on-failure
 RestartSec=5
 

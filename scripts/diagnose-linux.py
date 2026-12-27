@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only LanternScope host report. Run locally on Linux. No configuration files are printed."""
+"""Read-only Orbisentry host report. Run locally on Linux. No configuration files are printed."""
 import json
 import platform
 import re

@@ -38,7 +38,7 @@ export function LogsView({initial}:{initial?:Source}){
  useEffect(()=>{if(follow&&output.current)output.current.scrollTop=output.current.scrollHeight},[lines,follow]);
  const shown=lines.filter(l=>l.toLowerCase().includes(filter.toLowerCase()));
  const copy=()=>navigator.clipboard?.writeText(shown.join('\n'));
- const download=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([shown.join('\n')],{type:'text/plain'}));a.download='lanternscope-logs.txt';a.click();URL.revokeObjectURL(a.href)};
+ const download=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([shown.join('\n')],{type:'text/plain'}));a.download='orbisentry-logs.txt';a.click();URL.revokeObjectURL(a.href)};
  return <section className="panel logs"><h2>Application logs</h2><p>Read-only output, up to 200 lines. Logs may contain sensitive application data.</p>
  <label>Source <select value={selected} onChange={e=>{setSelected(e.target.value);setLines([]);setError('')}}>
  <option value="">Select a source</option>{initial&&!sources.some(s=>s.kind+'|'+s.target===initial.kind+'|'+initial.target)&&<option value={initial.kind+'|'+initial.target}>{initial.label}</option>}
