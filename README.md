@@ -39,6 +39,6 @@ Open `android` in Android Studio and build the debug variant with JDK 17+, SDK 3
 
 ## Development status
 
-Version 2.0.0 is a local development candidate. The existing GitHub v1.0.0 release belongs to the previous product name. The new package, APK and source have not been published.
+Version 2.0.0 is a local development candidate. The existing GitHub v1.0.0 release belongs to the previous product name. The Orbisentry source code is published in this repository; the new Debian package and Android APK have not been published as a release.
 
 The dashboard has no login system and is intended for local use. Privileged host control, SSH integration, remote-access configuration and a signed APT repository are outside the implemented scope. The physical Linux server remains unverified.
