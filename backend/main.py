@@ -134,6 +134,9 @@ async def metrics(ws: WebSocket):
     except (WebSocketDisconnect, RuntimeError):
         return
 
-web_dist = Path(__file__).resolve().parent.parent / "web" / "dist"
+web_root = Path(__file__).resolve().parent.parent / "web"
+web_dist = web_root / "dist"
+if not (web_dist / "index.html").is_file():
+    web_dist = web_root / "bundled"
 if web_dist.is_dir():
     app.mount("/", StaticFiles(directory=web_dist, html=True), name="web")

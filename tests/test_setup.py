@@ -38,9 +38,21 @@ class SetupTests(unittest.TestCase):
     def test_install_builds_after_python_dependencies(self):
         with patch.object(setup, "require_node"), patch.object(setup, "run") as run, \
              patch.object(setup, "build") as build, patch.object(setup, "VENV") as venv, \
-             patch.object(setup, "PYTHON") as python:
+             patch.object(setup, "PYTHON") as python, patch.object(setup, "dashboard_present", return_value=False), \
+             patch.object(setup, "venv_has_pip", return_value=False), patch.object(setup, "require_venv_support"):
             venv.exists.return_value = False
             python.is_file.return_value = False
             setup.install()
             self.assertEqual(run.call_count, 2)
             build.assert_called_once()
+
+    def test_bundled_install_needs_no_node(self):
+        with patch.object(setup, "require_node") as node, patch.object(setup, "run"), \
+             patch.object(setup, "build") as build, patch.object(setup, "VENV") as venv, \
+             patch.object(setup, "PYTHON") as python, patch.object(setup, "dashboard_present", return_value=True), \
+             patch.object(setup, "venv_has_pip", return_value=True):
+            venv.exists.return_value = True
+            python.is_file.return_value = True
+            setup.install()
+            node.assert_not_called()
+            build.assert_not_called()

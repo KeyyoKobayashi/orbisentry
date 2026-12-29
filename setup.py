@@ -1,5 +1,6 @@
 """Interactive, user-local Orbisentry setup for a source checkout."""
 from pathlib import Path
+import importlib.util
 import os
 import re
 import shutil
@@ -12,10 +13,16 @@ VENV = ROOT / ".venv"
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 WEB = ROOT / "web"
 
+def dashboard_present():
+    return any((WEB / directory / "index.html").is_file() for directory in ("dist", "bundled"))
+
 
 def run(args, cwd=ROOT):
     print("+", " ".join(map(str, args)), flush=True)
-    subprocess.run(list(map(str, args)), cwd=cwd, check=True)
+    command = list(map(str, args))
+    if command[0] in ("npm", "node"):
+        command[0] = shutil.which(command[0]) or command[0]
+    subprocess.run(command, cwd=cwd, check=True)
 
 
 def require(*programs):
@@ -37,21 +44,41 @@ def require_venv():
     if not PYTHON.is_file():
         raise RuntimeError("Project Python environment missing. Run setup first.")
 
+def require_venv_support():
+    if not importlib.util.find_spec("venv") or not importlib.util.find_spec("ensurepip"):
+        raise RuntimeError("Python venv support is missing. On Ubuntu, install python3-venv, then retry setup.")
+
+
+def venv_has_pip():
+    if not PYTHON.is_file():
+        return False
+    try:
+        return subprocess.run([str(PYTHON), "-m", "pip", "--version"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    except OSError:
+        return False
+
 
 def build():
     require_node()
-    run(["npm", "ci"], WEB)
+    run(["npm", "ci", "--no-audit", "--no-fund"], WEB)
     run(["npm", "run", "build"], WEB)
 
 
 def install():
-    require_node()
+    if not dashboard_present():
+        require_node()
     if VENV.exists() and not PYTHON.is_file():
         raise RuntimeError("Existing .venv is not usable on this platform. Use a fresh Linux checkout.")
-    if not PYTHON.is_file():
-        run([sys.executable, "-m", "venv", VENV])
+    if not venv_has_pip():
+        require_venv_support()
+        try:
+            run([sys.executable, "-m", "venv", VENV])
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError("Could not create the Python environment. Install your distribution's Python venv package and retry.") from exc
     run([PYTHON, "-m", "pip", "install", "-r", ROOT / "backend/requirements.txt"])
-    build()
+    if not dashboard_present():
+        build()
     print("Setup complete. Choose Start dashboard next.")
 
 
@@ -68,8 +95,8 @@ def parse_port(value):
 def start(port=8765):
     port = parse_port(port)
     require_venv()
-    if not (WEB / "dist/index.html").is_file():
-        raise RuntimeError("Dashboard build missing. Run setup or build first.")
+    if not dashboard_present():
+        raise RuntimeError("Dashboard files missing. Run setup or build first.")
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             listener.bind(("127.0.0.1", port))
@@ -85,9 +112,13 @@ def start(port=8765):
 
 def test():
     require_venv()
-    require_node()
     run([PYTHON, "-m", "unittest", "discover", "-s", "tests"])
     run([PYTHON, "-m", "unittest", "discover", "-s", "tests"], ROOT / "backend")
+    try:
+        require_node()
+    except RuntimeError as exc:
+        print("Skipping frontend tests:", exc)
+        return
     run(["npm", "run", "lint"], WEB)
     run(["npm", "test"], WEB)
 
@@ -95,14 +126,14 @@ def test():
 def status():
     print("Project:", ROOT)
     print("Python environment:", "present" if PYTHON.is_file() else "missing")
-    print("Web build:", "present" if (WEB / "dist/index.html").is_file() else "missing")
-    print("Node.js:", shutil.which("node") or "missing")
-    print("npm:", shutil.which("npm") or "missing")
+    print("Web dashboard:", "present" if dashboard_present() else "missing")
+    print("Node.js (optional):", shutil.which("node") or "missing")
+    print("npm (optional):", shutil.which("npm") or "missing")
 
 
 ACTIONS = {"install": install, "build": build, "start": start, "test": test, "status": status}
-MENU = [("Install dependencies and build", "install"), ("Start dashboard", "start"),
-        ("Rebuild dashboard", "build"), ("Run tests", "test"), ("Show setup status", "status")]
+MENU = [("Install Python dependencies", "install"), ("Start dashboard", "start"),
+        ("Rebuild dashboard (developer option)", "build"), ("Run tests", "test"), ("Show setup status", "status")]
 
 
 def invoke(action, port=None):

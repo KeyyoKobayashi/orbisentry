@@ -19,7 +19,7 @@ The backend collects local information and serves the web app, REST API and metr
 
 ## Installation
 
-For a Linux Git checkout, run `bash setup` from the project root to open the setup menu. Choose **1** to install project dependencies and build, then **2** to start the dashboard. See [Linux setup](INSTALL.md#linux-setup-from-git) for prerequisites and local port selection.
+For a Linux Git checkout, run `bash setup` from the project root to open the setup menu. Choose **1** to install Python dependencies, then **2** to start the bundled dashboard. Node.js is optional for frontend development. See [Linux setup](INSTALL.md#linux-setup-from-git) for prerequisites and local port selection.
 
 See [INSTALL.md](INSTALL.md) for the locally built Debian package and [SUPPORTED_DISTRIBUTIONS.md](SUPPORTED_DISTRIBUTIONS.md) for compatibility. A public APT repository has not been published.
 

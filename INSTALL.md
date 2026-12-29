@@ -1,12 +1,12 @@
 # Linux setup from Git
 
-Install Git, Python 3 with the `venv` module, Node.js 22.18 or newer, and npm using your preferred distribution tools. Check that they are available.
+Install Git and Python 3 with the `venv` module using your distribution tools. The checkout includes the built dashboard, so Node.js and npm are optional for normal use. Check the prerequisites.
+
+On Ubuntu, if Python's virtual environment support is missing, install it with `sudo apt install python3-venv` and retry setup.
 
     git --version
     python3 --version
     python3 -m venv --help
-    node --version
-    npm --version
 
 Clone the repository and open the setup menu when the setup files are available on GitHub.
 
@@ -14,11 +14,11 @@ Clone the repository and open the setup menu when the setup files are available 
     cd orbisentry
     bash setup
 
-For an existing checkout, open its root directory and run `bash setup`. Choose **1** to install project dependencies and build the dashboard. Choose **2** to start it and enter a local port, or press Enter for 8765. Open the displayed loopback address on the same machine. Press Ctrl+C to stop the dashboard.
+For an existing checkout, open its root directory and run `bash setup`. Choose **1** to install Python dependencies. Choose **2** to start it and enter a local port, or press Enter for 8765. Open the displayed loopback address on the same machine. Press Ctrl+C to stop the dashboard.
 
 The launcher checks the selected port before starting. If it is already in use, choose another port. The launcher binds to `127.0.0.1` and does not configure network or Tailscale access.
 
-The menu also offers a dashboard rebuild, tests and setup status. It runs as your current user and keeps the Python environment and web build in the checkout. It does not install a system service or configure a package repository. Some monitoring features depend on tools available on the host.
+The menu also offers tests and setup status. Frontend rebuilds and frontend tests require Node.js 22.18 or newer and npm. Without them, the test command runs Python tests and skips frontend tests. The menu runs as your current user and keeps the Python environment in the checkout. It does not install a system service or configure a package repository. Some monitoring features depend on tools available on the host.
 
 Individual commands are available for automation.
 
@@ -30,6 +30,10 @@ Individual commands are available for automation.
     bash setup status
 
 Ubuntu is the primary Linux target. The checkout workflow is intended for other Linux distributions with the same prerequisites. Distribution-specific installation and service behavior remain unverified.
+
+## Dashboard development
+
+The committed `web/bundled` directory contains the dashboard for ordinary installs. After changing frontend source, maintainers can run `npm ci --no-audit --no-fund` and `npm run bundle` in `web`, then commit the refreshed bundle. The development build in `web/dist` takes precedence when present.
 
 ## Optional Debian package
 

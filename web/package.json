@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "bundle": "tsc -b && vite build --outDir bundled",
     "preview": "vite preview",
     "lint": "eslint src",
     "test": "node --experimental-strip-types --test tests/*.test.js"
