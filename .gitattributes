@@ -3,5 +3,6 @@
 *.sh text eol=lf
 *.yml text eol=lf
 *.service text eol=lf
+setup text eol=lf
 packaging/orbisentry text eol=lf
 *.png binary

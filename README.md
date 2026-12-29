@@ -19,6 +19,8 @@ The backend collects local information and serves the web app, REST API and metr
 
 ## Installation
 
+For a Linux Git checkout, run `bash setup` from the project root to open the setup menu. Choose **1** to install project dependencies and build, then **2** to start the dashboard. See [Linux setup](INSTALL.md#linux-setup-from-git) for prerequisites and local port selection.
+
 See [INSTALL.md](INSTALL.md) for the locally built Debian package and [SUPPORTED_DISTRIBUTIONS.md](SUPPORTED_DISTRIBUTIONS.md) for compatibility. A public APT repository has not been published.
 
 The development workspace can also run the web app locally. From the project directory, create a Python virtual environment, install `backend/requirements.txt`, then run `npm ci` and `npm run build` in `web`. On Windows, use `Start Orbisentry.cmd` to launch the dashboard.

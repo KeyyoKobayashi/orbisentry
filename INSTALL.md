@@ -1,4 +1,37 @@
-# Installation
+# Linux setup from Git
+
+Install Git, Python 3 with the `venv` module, Node.js 22.18 or newer, and npm using your preferred distribution tools. Check that they are available.
+
+    git --version
+    python3 --version
+    python3 -m venv --help
+    node --version
+    npm --version
+
+Clone the repository and open the setup menu when the setup files are available on GitHub.
+
+    git clone https://github.com/KeyyoKobayashi/orbisentry.git
+    cd orbisentry
+    bash setup
+
+For an existing checkout, open its root directory and run `bash setup`. Choose **1** to install project dependencies and build the dashboard. Choose **2** to start it and enter a local port, or press Enter for 8765. Open the displayed loopback address on the same machine. Press Ctrl+C to stop the dashboard.
+
+The launcher checks the selected port before starting. If it is already in use, choose another port. The launcher binds to `127.0.0.1` and does not configure network or Tailscale access.
+
+The menu also offers a dashboard rebuild, tests and setup status. It runs as your current user and keeps the Python environment and web build in the checkout. It does not install a system service or configure a package repository. Some monitoring features depend on tools available on the host.
+
+Individual commands are available for automation.
+
+    bash setup install
+    bash setup start
+    bash setup start 9000
+    bash setup build
+    bash setup test
+    bash setup status
+
+Ubuntu is the primary Linux target. The checkout workflow is intended for other Linux distributions with the same prerequisites. Distribution-specific installation and service behavior remain unverified.
+
+## Optional Debian package
 
 Build the web assets and Debian package on a supported Ubuntu build machine.
 
