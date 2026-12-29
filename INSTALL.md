@@ -20,6 +20,12 @@ The launcher checks the selected port before starting. If it is already in use, 
 
 The menu also offers tests and setup status. Frontend rebuilds and frontend tests require Node.js 22.18 or newer and npm. Without them, the test command runs Python tests and skips frontend tests. The menu runs as your current user and keeps the Python environment in the checkout. It does not install a system service or configure a package repository. Some monitoring features depend on tools available on the host.
 
+Option **6** installs the distribution's Node.js and npm packages with the system package manager. This is optional for normal use. Some Ubuntu releases provide a Node.js version older than the frontend development requirement. The menu reports that situation after installation.
+
+Option **7** opens or manages saved dashboard addresses. Add the URL of an already reachable Orbisentry dashboard, including its port. Saved addresses are kept in the current user's configuration directory. No network addresses are discovered automatically.
+
+The dashboard reports the machine running its backend. Starting it on a laptop monitors the laptop. To monitor a server, run the backend on the server and open that server's existing dashboard address. The setup menu does not configure network access or expose the backend to other machines.
+
 Individual commands are available for automation.
 
     bash setup install
@@ -28,6 +34,8 @@ Individual commands are available for automation.
     bash setup build
     bash setup test
     bash setup status
+    bash setup install-node
+    bash setup dashboards
 
 Ubuntu is the primary Linux target. The checkout workflow is intended for other Linux distributions with the same prerequisites. Distribution-specific installation and service behavior remain unverified.
 

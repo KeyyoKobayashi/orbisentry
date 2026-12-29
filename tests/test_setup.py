@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("orbisentry_setup", Path(__file__).resolve().parents[1] / "setup.py")
@@ -9,6 +10,28 @@ spec.loader.exec_module(setup)
 
 
 class SetupTests(unittest.TestCase):
+    def test_dashboard_address(self):
+        self.assertEqual(setup.dashboard_url("192.168.1.10:9000"), "http://192.168.1.10:9000/")
+        self.assertEqual(setup.dashboard_url("https://example.org"), "https://example.org/")
+        for address in ("", "ftp://example.org", "http://example.org:70000", "http://user@example.org"):
+            with self.assertRaises(RuntimeError):
+                setup.dashboard_url(address)
+
+    def test_saved_dashboards(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(setup, "BOOKMARKS", Path(directory) / "dashboards.json"):
+                self.assertEqual(setup.load_dashboards(), [])
+                entries = [{"name": "Server", "url": "http://192.168.1.10:9000/"}]
+                setup.save_dashboards(entries)
+                self.assertEqual(setup.load_dashboards(), entries)
+
+    def test_optional_node_install(self):
+        with patch.object(setup.sys, "platform", "linux"), patch.object(setup.shutil, "which", return_value="/usr/bin/apt-get"), \
+             patch.object(setup.os, "geteuid", return_value=1000, create=True), patch.object(setup, "run") as run, \
+             patch.object(setup, "require"), patch.object(setup, "require_node"):
+            setup.install_node()
+            run.assert_called_once_with(["sudo", "apt-get", "install", "nodejs", "npm"])
+
     def test_unknown_action(self):
         with patch.object(setup.sys, "argv", ["setup", "unknown"]):
             self.assertEqual(setup.main(), 2)
